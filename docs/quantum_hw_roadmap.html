@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum Hardware Engineering — 80/20 Master Roadmap (Hanuma)</title>
+<style>
+:root{
+  --bg:#f7f8fb; --card:#ffffff; --ink:#1b2333; --muted:#5b6578; --line:#e3e7ef;
+  --blue:#1f5eff; --blue-soft:#eaf0ff; --teal:#0f9d8a; --teal-soft:#e6f7f4;
+  --amber:#b7791f; --amber-soft:#fff6e5; --red:#c53030; --red-soft:#fdecec;
+  --violet:#6b46c1; --violet-soft:#f1ecfc;
+  --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15.5px}
+a{color:var(--blue)}
+code{font-family:var(--mono);font-size:.88em;background:#f0f2f7;padding:1px 5px;border-radius:4px}
+.layout{display:grid;grid-template-columns:240px 1fr;max-width:1320px;margin:0 auto}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);background:#fff}
+nav.toc h4{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+nav.toc a{display:block;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+nav.toc a:hover,nav.toc a.active{background:var(--blue-soft);color:var(--blue)}
+.prog-mini{margin-top:20px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.bar{height:8px;background:#eef1f6;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));width:0;transition:width .4s}
+main{padding:34px 40px 80px}
+header.hero{background:linear-gradient(135deg,#ffffff 0%,#eef3ff 100%);border:1px solid var(--line);border-radius:18px;padding:30px 32px;margin-bottom:28px}
+.hero h1{margin:0 0 6px;font-size:28px;letter-spacing:-.01em}
+.hero p.sub{margin:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+.chip.b{background:var(--blue-soft);border-color:#cddaff;color:#1a47c2}
+.chip.t{background:var(--teal-soft);border-color:#bfe9e2;color:#0b7568}
+.chip.a{background:var(--amber-soft);border-color:#f3dcb0;color:#8a5a12}
+section{margin:0 0 38px}
+section>h2{font-size:21px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+section>h2 .num{font-size:12px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px}
+section>p.lead{margin:0 0 16px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.callout{border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14.5px}
+.callout.info{background:var(--blue-soft);border-left:4px solid var(--blue)}
+.callout.warn{background:var(--amber-soft);border-left:4px solid var(--amber)}
+.callout.trap{background:var(--red-soft);border-left:4px solid var(--red)}
+.callout.ok{background:var(--teal-soft);border-left:4px solid var(--teal)}
+/* planner */
+.planner{display:flex;flex-wrap:wrap;align-items:center;gap:22px}
+.planner input[type=range]{width:220px;accent-color:var(--blue)}
+.kpi{text-align:center;min-width:110px}
+.kpi b{display:block;font-size:24px;color:var(--blue)}
+.kpi span{font-size:12px;color:var(--muted)}
+/* roles */
+.role{position:relative}
+.role h3{margin:0 0 4px;font-size:16.5px;padding-right:78px}
+.role .fit{position:absolute;top:18px;right:18px;font-weight:700;font-size:13px;border-radius:8px;padding:3px 9px}
+.fit.hi{background:var(--teal-soft);color:#0b7568}.fit.md{background:var(--blue-soft);color:#1a47c2}.fit.lo{background:var(--amber-soft);color:#8a5a12}
+.role .what{color:var(--muted);font-size:14px;margin:0 0 10px;padding-right:70px}
+.role dl{margin:0;font-size:14px}.role dt{font-weight:600;margin-top:8px}.role dd{margin:2px 0 0}
+.nofit{font-size:14px}
+.nofit li{margin:4px 0}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f3f5fa;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+td.q{font-weight:600}
+td.br{color:var(--red);font-size:13.5px}
+/* timeline */
+.timeline{position:relative}
+.gantt{display:grid;grid-template-columns:200px 1fr;gap:6px 12px;font-size:13px;margin-bottom:18px;align-items:center}
+.gantt .track{position:relative;height:20px;background:#f0f2f7;border-radius:6px}
+.gantt .seg{position:absolute;top:0;height:100%;border-radius:6px;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.module{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.module>summary{list-style:none;cursor:pointer;padding:16px 20px;display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center}
+.module>summary::-webkit-details-marker{display:none}
+.mid{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:15px}
+.mtitle{font-weight:650;font-size:16px}
+.mmeta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.mprog{font-size:12px;color:var(--muted);text-align:right;min-width:90px}
+.mprog .bar{width:90px}
+.module[open]>summary{border-bottom:1px solid var(--line);background:#fbfcfe}
+.mbody{padding:18px 22px 22px}
+.mbody h4{margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mbody h4:first-child{margin-top:0}
+.topics{list-style:none;padding:0;margin:0}
+.topics li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #edf0f5;font-size:14.5px}
+.topics li:last-child{border-bottom:none}
+.topics input{margin-top:4px;accent-color:var(--teal);width:16px;height:16px;flex:none}
+.topics li.done span{color:var(--muted);text-decoration:line-through}
+.map{background:var(--violet-soft);border-radius:10px;padding:10px 14px;font-size:14px;margin:4px 0}
+.map b{color:var(--violet)}
+.handson{background:var(--teal-soft);border-radius:10px;padding:10px 14px;font-size:14px}
+.trapq{border:1px solid #f4cccc;border-radius:10px;margin:8px 0;background:#fff}
+.trapq summary{cursor:pointer;padding:10px 14px;font-size:14.5px;font-weight:600;color:#8f2222}
+.trapq summary::before{content:"⚠ ";}
+.trapq div{padding:0 14px 12px;font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:8px}
+.nums span{font-family:var(--mono);font-size:12.5px;background:#f3f5fa;border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+/* projects */
+.proj h3{margin:0 0 6px}
+.arch{font-family:var(--mono);font-size:12.5px;background:#0f172a;color:#d7e3ff;border-radius:10px;padding:14px 16px;white-space:pre;overflow:auto;line-height:1.45}
+.ms{counter-reset:m;list-style:none;padding:0;margin:0}
+.ms li{counter-increment:m;position:relative;padding:6px 0 6px 34px;font-size:14.5px}
+.ms li::before{content:counter(m);position:absolute;left:0;top:6px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.bullet{background:#f6f8fc;border:1px dashed #c9d3ea;border-radius:10px;padding:12px 14px;font-size:14px;position:relative}
+.copy{position:absolute;top:8px;right:8px;font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer}
+.copy:hover{background:var(--blue-soft)}
+ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:3px 0}
+.next{background:linear-gradient(135deg,#0f9d8a,#1f5eff);color:#fff;border-radius:16px;padding:22px 26px}
+.next code{background:rgba(255,255,255,.18);color:#fff}
+footer{color:var(--muted);font-size:13px;margin-top:30px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}.grid2,.grid3{grid-template-columns:1fr}main{padding:22px 16px}.gantt{grid-template-columns:120px 1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc">
+  <h4>Roadmap</h4>
+  <a href="#plan">0 · Study budget</a>
+  <a href="#roles">1 · Target roles</a>
+  <a href="#context">2 · IBM context</a>
+  <a href="#map">3 · VLSI → Quantum map</a>
+  <a href="#roadmap">4 · 80/20 modules</a>
+  <a href="#projects">5 · Resume projects</a>
+  <a href="#skip">6 · What to skip</a>
+  <a href="#resources">7 · Core resources</a>
+  <a href="#next">8 · Phase 2</a>
+  <div class="prog-mini">Overall progress <b id="pctMini">0%</b><div class="bar"><span id="barMini"></span></div></div>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Quantum Hardware & Systems Engineering — 80/20 Master Roadmap</h1>
+  <p class="sub">For a Senior RTL / Logic Design Engineer (12.9 yrs, M.Tech VLSI, IBM Power) moving into classical control, real-time QEC and quantum systems hardware. Phase 1 deliverable.</p>
+  <div class="chips">
+    <span class="chip b">Focus: control electronics · QEC decoders · cryo-CMOS · Qiskit–HW interface</span>
+    <span class="chip t">Method: map every concept to DDR / ECC / coherency</span>
+    <span class="chip a">No pop-science. Latency, error rates, trade-offs, traps.</span>
+  </div>
+</header>
+
+<!-- 0 PLAN -->
+<section id="plan">
+  <h2><span class="num">0</span> Study budget</h2>
+  <p class="lead">Your prompt left hours and duration blank. Default taken from its example: <b>10 h/week × 16 weeks = 160 h</b>. Move the slider; module week-ranges re-plan live.</p>
+  <div class="card planner">
+    <div>
+      <label for="hrs"><b>Hours per week:</b> <span id="hrsVal">10</span></label><br>
+      <input type="range" id="hrs" min="5" max="20" step="1" value="10">
+    </div>
+    <div class="kpi"><b>160</b><span>total hours</span></div>
+    <div class="kpi"><b id="wkTotal">16</b><span>weeks</span></div>
+    <div class="kpi"><b id="moTotal">3.7</b><span>months</span></div>
+    <div class="kpi"><b>~45%</b><span>hands-on time</span></div>
+  </div>
+  <div class="callout info">Rule of the plan: every module ends in a <b>code artefact</b> that feeds one of the two resume projects. Reading without building does not count as done.</div>
+</section>
+
+<!-- 1 ROLES -->
+<section id="roles">
+  <h2><span class="num">1</span> Target roles — ranked by fit</h2>
+  <p class="lead">Fit score = overlap of your current skill set with the role's day-one requirements. Gaps are what this roadmap closes.</p>
+  <div class="grid2">
+    <div class="card role">
+      <span class="fit hi">Fit 90%</span>
+      <h3>QEC Control Systems / Real-time Decoder Engineer</h3>
+      <p class="what">Design FPGA/ASIC pipelines that consume syndrome streams and return corrections inside the QEC cycle budget.</p>
+      <dl>
+        <dt>Your edge</dt><dd>ECC (RSECC, Chip-kill), high-throughput pipelines, CAM-based tracking, timing closure, coverage-driven verification.</dd>
+        <dt>Gap to close</dt><dd>Stabilizer codes, detector error models, BP / Union-Find / matching decoders, Stim.</dd>
+        <dt>Modules</dt><dd>M4, M5 · Project P1</dd>
+      </dl>
+    </div>
+    <div class="card role">
+      <span class="fit hi">Fit 85%</span>
+      <h3>Quantum Control Systems Engineer (FPGA / Embedded)</h3>
+      <p class="what">Pulse sequencers, NCOs, waveform engines, readout demodulation, deterministic multi-channel timing, feed-forward.</p>
+      <dl>
+        <dt>Your edge</dt><dd>DDR PHY (DFI, training, deskew, digital–analog boundary), CDC, deterministic latency, bring-up and silicon debug.</dd>
+        <dt>Gap to close</dt><dd>IQ modulation, DRAG, dispersive readout, OpenQASM 3 timing, RFSoC data converters.</dd>
+        <dt>Modules</dt><dd>M1, M2, M3 · Project P2</dd>
+      </dl>
+    </div>
+    <div class="card role">
+      <span class="fit md">Fit 70%</span>
+      <h3>Cryo-CMOS / Control-ASIC Logic Designer</h3>
+      <p class="what">Digital logic of controllers running at 4 K — power-limited sequencers, serial links to room temperature, multiplexed control.</p>
+      <dl>
+        <dt>Your edge</dt><dd>ASIC flow end to end: synthesis, STA, UPF, low-power design, lint/CDC.</dd>
+        <dt>Gap to close</dt><dd>Device behaviour at cryogenic temperature, cooling-power budgets, analog/RF co-design awareness.</dd>
+        <dt>Modules</dt><dd>M6 (plus M2)</dd>
+      </dl>
+    </div>
+    <div class="card role">
+      <span class="fit md">Fit 65%</span>
+      <h3>Quantum Systems Integration / Bring-up Engineer</h3>
+      <p class="what">Install, characterise and benchmark full systems — wiring, control racks, calibration automation, test infrastructure.</p>
+      <dl>
+        <dt>Your edge</dt><dd>Subsystem bring-up, Python/Makefile automation, systematic debug across HW/SW boundary.</dd>
+        <dt>Gap to close</dt><dd>Lab instruments (VNA, spectrum analyser), calibration experiments, cryostat basics.</dd>
+        <dt>Modules</dt><dd>M1, M3, M7 · most relevant to an Amaravati-type deployment</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <b>Roles to avoid (low ROI for your profile):</b>
+    <ul class="nofit tight">
+      <li><b>QPU device / microwave design</b> — needs EM simulation (HFSS, Sonnet), Josephson-junction physics, fab. Years, not months.</li>
+      <li><b>Quantum algorithms / application scientist</b> — discards your hardware advantage; heavy competition from physics and CS PhDs.</li>
+      <li><b>Cryogenic / mechanical engineering</b> — unrelated skill base.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2 CONTEXT -->
+<section id="context">
+  <h2><span class="num">2</span> IBM context you must quote in interviews</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">IBM fault-tolerance roadmap</h3>
+      <ul class="tight">
+        <li><b>Loon (2025)</b> — tests qLDPC architecture components, incl. long-range <b>c-couplers</b>.</li>
+        <li><b>Kookaburra (2026)</b> — first modular processor storing and processing encoded information.</li>
+        <li><b>Cockatoo (2027)</b> — two Kookaburra modules linked.</li>
+        <li><b>Starling (2029)</b> — ~200 logical qubits, fault-tolerant, Poughkeepsie.</li>
+        <li>Code family: <b>bivariate bicycle (qLDPC)</b>, e.g. gross code [[144,12,12]]; ~10× lower qubit overhead than surface code.</li>
+        <li>Decoder: <b>Relay-BP</b> — message-passing, FPGA-friendly. IBM prototype FPGA decoder: ~24 ns per BP iteration, under 1 µs average per cycle.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Amaravati — be realistic</h3>
+      <ul class="tight">
+        <li>IBM Quantum System Two with a 156-qubit <b>Heron</b> processor, with TCS, at Quantum Valley Tech Park.</li>
+        <li>Timeline has slipped repeatedly (Mar 2026 → Sep 2026 → latest reports: early 2027).</li>
+        <li>Likely local work: installation, operations, calibration, user enablement, applications. Core control-ASIC and decoder design stays at Yorktown / Poughkeepsie for now.</li>
+        <li><b>Strategy:</b> target IBM Research / IBM Quantum hardware roles (internal mobility first), and keep a parallel track: QEC-decoder and control-stack companies hiring remotely or in Bangalore.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout trap"><b>Trap:</b> “Use Qiskit Pulse for custom gates.” — Pulse-level access on IBM hardware was removed in Feb 2025 and <code>qiskit.pulse</code> was removed in Qiskit SDK 2.0. Current answer: <b>fractional gates</b> on hardware; <b>Qiskit Dynamics</b> for pulse-level simulation. Saying “Qiskit Pulse” in an IBM interview dates you.</div>
+</section>
+
+<!-- 3 MAP -->
+<section id="map">
+  <h2><span class="num">3</span> Your unfair advantage — VLSI → Quantum concept map</h2>
+  <p class="lead">Learn each quantum concept as a delta on something you already own. Column 3 is where interviewers set traps.</p>
+  <table>
+    <thead><tr><th>Quantum concept</th><th>Your anchor</th><th>Where the analogy breaks</th></tr></thead>
+    <tbody>
+      <tr><td class="q">T1 relaxation</td><td>DRAM cell charge leakage / retention time</td><td class="br">No refresh. Reading destroys superposition; no-cloning forbids copy-and-restore.</td></tr>
+      <tr><td class="q">T2 dephasing</td><td>Phase noise / jitter accumulating on an NCO or PLL</td><td class="br">Echo pulses can refocus static noise — no direct clock-domain equivalent.</td></tr>
+      <tr><td class="q">Virtual-Z gate</td><td>Phase-accumulator offset in an NCO (zero-time frame change)</td><td class="br">Frame must follow the qubit across every later pulse, incl. cross-drive targets.</td></tr>
+      <tr><td class="q">Gate calibration (Rabi, DRAG, fine amp)</td><td>DDR PHY training: write levelling, DQ deskew, Vref training</td><td class="br">Drift is TLS-defect driven and non-monotonic; recalibration is hours, not ms.</td></tr>
+      <tr><td class="q">Readout discrimination (IQ blobs)</td><td>Read-eye centring, DQS gate training, Vref sweep</td><td class="br">Measurement back-action; T1 decay during readout skews blobs (asymmetric errors).</td></tr>
+      <tr><td class="q">Stabilizer / syndrome</td><td>Rows of the ECC parity-check matrix H</td><td class="br">Parity measured without reading data; check bits themselves flip → repeat rounds (time axis).</td></tr>
+      <tr><td class="q">Code distance d</td><td>Minimum Hamming distance of RSECC</td><td class="br">Two error types (X, Z) and correlated circuit faults (hook errors).</td></tr>
+      <tr><td class="q">Leakage / correlated errors</td><td>Chip-kill: whole-device failure mode</td><td class="br">Leakage leaves the code space silently; needs leakage-reduction units.</td></tr>
+      <tr><td class="q">Decoder</td><td>ECC decode pipeline in the memory controller</td><td class="br">Approximate, probabilistic; falling behind causes exponential backlog, not just stalls.</td></tr>
+      <tr><td class="q">BP / Relay-BP on qLDPC</td><td>SSD LDPC min-sum decoders</td><td class="br">Quantum degeneracy → BP oscillates; needs memory / relay tricks or OSD post-processing.</td></tr>
+      <tr><td class="q">Union-Find clusters</td><td>CAM-based address-conflict tracking in coherency queues</td><td class="br">Clusters grow and merge dynamically; worst-case latency is data dependent.</td></tr>
+      <tr><td class="q">Mid-circuit measurement + feed-forward</td><td>Snoop-response combine under a fixed deadline</td><td class="br">Deadline is set by coherence, so latency is a fidelity cost, not a performance cost.</td></tr>
+      <tr><td class="q">Multi-chip modules, l/c-couplers</td><td>Multi-socket coherent fabric, master / snooper roles</td><td class="br">Inter-module links are noisy quantum channels; classical side must keep decoder state consistent.</td></tr>
+      <tr><td class="q">Fridge stages & heat load</td><td>Power domains, UPF, thermal design power</td><td class="br">Cooling power shrinks by orders of magnitude per stage; every wire is a heat leak.</td></tr>
+      <tr><td class="q">OpenQASM 3 timing (delay, stretch, box)</td><td>SDC timing constraints</td><td class="br">Constraints are physical durations on real channels, resolved by the scheduler.</td></tr>
+      <tr><td class="q">Transpiler → ISA circuit / Target</td><td>Compiler to microarchitecture; ISA spec</td><td class="br">Target carries per-qubit error rates; mapping optimises fidelity, not only latency.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 4 ROADMAP -->
+<section id="roadmap">
+  <h2><span class="num">4</span> 80/20 module roadmap</h2>
+  <p class="lead">Nine modules, 160 hours. Tick topics as you finish them — progress is saved in this browser. Expand a module for mappings, hands-on work and interview traps.</p>
+  <div class="card"><div class="gantt" id="gantt"></div></div>
+  <div class="timeline" id="modules" style="margin-top:16px"></div>
+</section>
+
+<!-- 5 PROJECTS -->
+<section id="projects">
+  <h2><span class="num">5</span> Resume projects</h2>
+  <p class="lead">Both projects are RTL-first, Python-verified, with measured numbers. That combination is rare among quantum applicants and is your differentiator.</p>
+
+  <div class="card proj" style="margin-bottom:16px">
+    <h3>P1 · Streaming real-time QEC decoder in SystemVerilog</h3>
+    <div class="chips" style="margin:0 0 12px"><span class="chip b">Built across M4–M5</span><span class="chip t">~40 h</span><span class="chip a">Role fit: QEC control systems</span></div>
+    <div class="arch">Stim circuit (rotated surface code, d=3/5, circuit-level noise p)
+        │  detector samples + DEM
+        ▼
+ Python golden model ── PyMatching / ldpc (BP-OSD) ── LER vs p curves
+        │  test vectors (.hex)
+        ▼
+ ┌────────────── SV decoder core ────────────────┐
+ │ AXI-Stream syndrome in → round buffer (d rounds)│
+ │ → sliding-window graph (space × time)           │
+ │ → Union-Find engine  (cluster grow / merge,     │
+ │    CAM-style root table, peeling)               │
+ │ → correction frame out  + valid/backpressure    │
+ └─────────────────────────────────────────────────┘
+        │
+ cocotb + Verilator bit-match vs golden · Vivado OOC: Fmax, LUT/FF, cycles/round</div>
+    <h4 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Milestones</h4>
+    <ol class="ms">
+      <li>Stim + PyMatching baseline: logical error rate vs p for d=3,5; identify threshold crossing.</li>
+      <li>Python Union-Find reference; confirm LER within ~1.5× of matching.</li>
+      <li>SV core for d=3 with code-capacity noise (single round); bit-exact against reference.</li>
+      <li>Add measurement errors: d rounds, 3D graph, sliding window with commit / buffer regions.</li>
+      <li>Synthesise for a mid-range AMD FPGA; report Fmax, resources, worst-case and mean cycles per round.</li>
+      <li><b>Stretch:</b> fixed-point min-sum BP for a small bivariate bicycle code; study quantisation vs LER (mirrors IBM's Relay-BP FPGA question).</li>
+    </ol>
+    <div class="bullet" style="margin-top:12px"><button class="copy">Copy</button><b>Resume bullet:</b> Designed a streaming Union-Find QEC decoder in SystemVerilog for distance-5 surface code with circuit-level noise; sliding-window architecture verified bit-exact against a Stim/Python golden model (cocotb), achieving &lt;X&gt; cycles/round at &lt;Y&gt; MHz on &lt;FPGA&gt; with logical error rate within &lt;Z&gt;× of MWPM.</div>
+  </div>
+
+  <div class="card proj">
+    <h3>P2 · Qubit control & readout pipeline: simulated transmon + RTL sequencer</h3>
+    <div class="chips" style="margin:0 0 12px"><span class="chip b">Built across M2, M3, M7</span><span class="chip t">~35 h</span><span class="chip a">Role fit: control systems / cryo-CMOS</span></div>
+    <div class="arch">Qiskit Dynamics (transmon, 3 levels, drive + readout model)
+   ├─ Rabi → amplitude cal · DRAG β sweep → leakage minimised
+   └─ exports waveform tables + expected IQ responses
+        ▼
+ ┌──────────── SV pulse sequencer ─────────────┐
+ │ instr memory (PLAY, WAIT, FRAME, MEAS, JMPIF) │
+ │ 48-bit NCO phase accumulator → virtual-Z      │
+ │ waveform RAM → IQ mixer (cos/sin LUT)         │
+ │ readout: demod → matched-filter integrate     │
+ │         → threshold discriminator → bit       │
+ │ feed-forward: MEAS bit → conditional X (reset)│
+ │ deterministic timestamps, multi-channel sync  │
+ └───────────────────────────────────────────────┘
+ cocotb: compare DAC stream vs Python model · measure meas→branch latency (ns)</div>
+    <h4 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Milestones</h4>
+    <ol class="ms">
+      <li>Qiskit Dynamics: simulate a driven transmon; calibrate π pulse; show DRAG suppressing leakage to |2⟩.</li>
+      <li>Define a 6-instruction sequencer ISA; write a Python assembler.</li>
+      <li>RTL: NCO + waveform playback + IQ modulation; bit-match against NumPy.</li>
+      <li>RTL readout chain: demodulation, matched filter, discriminator; measure assignment fidelity on synthetic IQ data.</li>
+      <li>Feed-forward conditional reset; report end-to-end latency in cycles and ns; compare against a T1 budget.</li>
+      <li><b>Stretch:</b> two-channel sync with programmable deskew (your DDR deskew experience, re-used).</li>
+    </ol>
+    <div class="bullet" style="margin-top:12px"><button class="copy">Copy</button><b>Resume bullet:</b> Built a qubit control and readout pipeline: calibrated DRAG pulses on a simulated transmon (Qiskit Dynamics) and implemented an RTL pulse sequencer with NCO-based virtual-Z, IQ modulation, matched-filter readout and feed-forward conditional reset at &lt;N&gt; ns measurement-to-branch latency, verified against a Python model with cocotb.</div>
+  </div>
+</section>
+
+<!-- 6 SKIP -->
+<section id="skip">
+  <h2><span class="num">6</span> The 80% you deliberately skip</h2>
+  <div class="grid3">
+    <div class="card"><b>Physics depth</b><ul class="tight"><li>Circuit-QED Hamiltonian derivations</li><li>Lindblad master-equation maths</li><li>Josephson-junction fabrication</li></ul></div>
+    <div class="card"><b>Algorithms</b><ul class="tight"><li>Shor / Grover internals</li><li>Variational algorithms, QML</li><li>Quantum chemistry</li></ul></div>
+    <div class="card"><b>Exotic platforms & theory</b><ul class="tight"><li>Topological qubits, anyons</li><li>Ion-trap / photonic details</li><li>Formal threshold-theorem proofs</li></ul></div>
+  </div>
+  <div class="callout ok">Know each of these at <b>one-paragraph depth</b> so you can name them. Interviews for your target roles probe latency, throughput, error budgets and architecture — not derivations.</div>
+</section>
+
+<!-- 7 RESOURCES -->
+<section id="resources">
+  <h2><span class="num">7</span> Core resources (only what the plan uses)</h2>
+  <div class="grid2">
+    <div class="card"><b>Papers / guides</b><ul class="tight">
+      <li>Krantz et al., <i>A quantum engineer's guide to superconducting qubits</i> (2019) — M1–M3 backbone.</li>
+      <li>Fowler et al., <i>Surface codes: towards practical large-scale quantum computation</i> (2012).</li>
+      <li>Terhal, <i>Quantum error correction for quantum memories</i> (2015) — backlog argument.</li>
+      <li>Bravyi et al., <i>High-threshold and low-overhead fault-tolerant quantum memory</i> (Nature 2024) — BB codes.</li>
+      <li>Müller et al., <i>Improved belief propagation is sufficient for real-time decoding</i> (arXiv 2506.01779) — Relay-BP.</li>
+      <li><i>Real-time decoding of the gross code memory with FPGAs</i> (arXiv 2510.21600).</li>
+      <li><i>FPGA-tailored algorithms for real-time decoding of qLDPC codes</i> (arXiv 2511.21660).</li>
+    </ul></div>
+    <div class="card"><b>Tools</b><ul class="tight">
+      <li><code>stim</code> — circuit sampling and detector error models.</li>
+      <li><code>pymatching</code> — MWPM baseline.</li>
+      <li><code>ldpc</code> (Roffe) — BP, BP-OSD reference.</li>
+      <li><code>qiskit</code> 2.x, <code>qiskit-ibm-runtime</code> — ISA circuits, dynamic circuits.</li>
+      <li><code>qiskit-dynamics</code> — pulse-level simulation.</li>
+      <li>Verilator + <code>cocotb</code> — Python-driven RTL verification.</li>
+      <li>Vivado (free tier) — out-of-context synthesis for resource / Fmax numbers.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 8 NEXT -->
+<section id="next">
+  <div class="next">
+    <h2 style="margin:0 0 8px;color:#fff">8 · Phase 2 — waiting for your go-ahead</h2>
+    <p style="margin:0 0 10px">On approval, lessons will be generated one module at a time as interactive bright-mode HTML in <code>./docs/</code> — starting with <b>M0</b>, or jump straight to <b>M4 (QEC for hardware engineers)</b> if you want the highest-value module first.</p>
+    <p style="margin:0">Tell me: (1) approve or adjust the roadmap, (2) confirm hours/week, (3) which module first.</p>
+  </div>
+  <footer>Generated Dec 2026 · Facts on IBM roadmap, Relay-BP, Qiskit Pulse removal and Amaravati status checked against public sources at generation time.</footer>
+</section>
+</main>
+</div>
+
+<script>
+const MODULES = [
+ {id:"M0",color:"#64748b",hours:8,title:"Minimum quantum for hardware engineers",
+  topics:["Qubit state, Bloch sphere, gates as rotations (X/Y/Z, H, CNOT/CZ)","Measurement in Z basis; probabilities; why readout collapses state","T1, T2, T2* — definitions and how each is measured","Gate fidelity, error per gate, error per layered gate (EPLG) as IBM reports it","No-cloning: why TMR / copy-based redundancy is impossible"],
+  map:"Treat a qubit as an analog storage cell with two leakage mechanisms (amplitude → T1, phase → T2). Gates are calibrated analog pulses, not logic levels.",
+  hands:"Qiskit 2.x: build Bell and GHZ circuits, run on a fake backend, read the Target for per-qubit T1/T2 and gate errors.",
+  nums:["T1 ~ 100–300 µs (IBM-class)","1Q gate ~ tens of ns","1Q error ~ 1e-4","2Q error ~ 1e-3"],
+  traps:[["Why can't you protect a qubit with triple modular redundancy?","No-cloning forbids copying an unknown state. Redundancy is done by entangling into a code space (repetition code encodes α|000⟩+β|111⟩), then measuring parities, never the data."],
+         ["Is T2 ≤ 2·T1 always?","Yes: T2 ≤ 2T1, since energy relaxation also destroys phase. Pure dephasing adds on top. A claimed T2 > 2T1 means a measurement or fitting error."]]},
+ {id:"M1",color:"#1f5eff",hours:20,title:"Superconducting qubit hardware stack",
+  topics:["Transmon: anharmonic oscillator, |0⟩,|1⟩ plus leakage level |2⟩","Qubit frequencies (~4–6 GHz), readout resonators (~7 GHz), frequency allocation and collisions","Couplers: fixed-frequency + cross-resonance vs tunable couplers (Heron); CZ / ECR gates","Dilution refrigerator stages (300 K, 50 K, 4 K, still, ~10 mK) and cooling power per stage","Signal delivery: attenuation, filtering, flex cables, heat load per line","IBM System Two: modular cryo + control racks; c-couplers and module links on the FT roadmap"],
+  map:"Fridge stages ≈ power domains with a brutal power budget per domain. Frequency allocation ≈ floorplanning with crosstalk constraints. Wiring per qubit ≈ pin/IO budget — the real scaling wall.",
+  hands:"Spreadsheet model: wires per qubit × heat load per wire vs 4 K and mixing-chamber cooling power. Find the qubit count where room-temperature control stops scaling.",
+  nums:["Base temp ~10 mK","Mixing-chamber cooling: tens of µW","4 K stage: ~1 W order","Readout ~ 1 µs order"],
+  traps:[["Why not just add more coax lines to scale to 10k qubits?","Each line carries passive heat and attenuator dissipation into colder stages whose cooling power is µW–mW. Wiring and heat load, not qubit fab, is the first scaling wall — hence multiplexing, flex cables and cryo-CMOS."],
+         ["Why do tunable couplers help?","They switch interaction on only during the gate, cutting always-on ZZ crosstalk and spectator errors — at the cost of extra control lines and flux noise."]]},
+ {id:"M2",color:"#0f9d8a",hours:20,title:"Control electronics & pulse sequencing",
+  topics:["AWG architecture: waveform memory, DAC, IQ modulation, LO upconversion vs direct RF sampling (RFSoC)","NCO + phase accumulator; virtual-Z as a frame update","Pulse shapes: Gaussian, DRAG (leakage and phase error suppression)","Sequencer ISA and real-time control flow; OpenQASM 3 timing (delay, stretch, box)","Deterministic multi-channel timing: trigger distribution, deskew, fixed-latency links","Fractional gates on IBM hardware (replacement for removed Qiskit Pulse)"],
+  map:"Channel deskew and deterministic latency = your DDR PHY write-levelling and DFI fixed-latency world. NCO = the phase interpolator you already know, now with a programmable frame.",
+  hands:"P2 milestones 2–3: sequencer ISA + Python assembler; RTL NCO + waveform playback + IQ modulation, bit-matched to NumPy.",
+  nums:["DAC rates: several GS/s","NCO width: 32–48 bit","Channel skew target: sub-ns","Instr. issue: every few ns"],
+  traps:[["Is a virtual-Z gate really free?","Zero duration and near-zero error, yes. But the frame shift must be applied to every later pulse on that qubit, including cross-resonance tones driven on its neighbour's line. Missing one corrupts the next 2Q gate."],
+         ["Why IQ modulation instead of generating the RF directly?","Historically DAC bandwidth. IQ lets a low-rate DAC set amplitude and phase; LO leakage and image sidebands then need calibration. Direct-RF RFSoC removes the mixer but costs power and clocking complexity."],
+         ["How do you program custom pulses on IBM hardware today?","You don't on the cloud backends: pulse access was removed in Feb 2025 and qiskit.pulse in Qiskit 2.0. Use fractional gates (RZZ, RX) on hardware and Qiskit Dynamics for pulse simulation."]]},
+ {id:"M3",color:"#6b46c1",hours:10,title:"Readout & real-time feedback",
+  topics:["Dispersive readout: qubit-state-dependent resonator shift","Demodulation, integration kernels, matched filters","IQ discrimination, assignment fidelity, T1-during-readout asymmetry","Mid-circuit measurement, conditional reset, dynamic circuits","Feed-forward latency budget: ADC → demod → decision → branch → next pulse"],
+  map:"IQ discrimination ≈ read-eye centring and Vref training. The feed-forward loop is a closed timing path — close it like STA: list every stage and its cycle count.",
+  hands:"P2 milestones 4–5: RTL demod + matched filter + discriminator; conditional reset with measured latency in ns.",
+  nums:["Readout ~ 1 µs order","Reset ~ 20–40 ns (Loon test devices)","Feed-forward budget: ≪ T2"],
+  traps:[["Why is readout error asymmetric (P(0|1) > P(1|0))?","The qubit can decay from |1⟩ to |0⟩ during the integration window; the reverse needs thermal excitation and is rarer."],
+         ["Which dominates feed-forward latency?","Usually readout integration plus the decision distribution network across the control system, not the branch logic. Centralised decision routing across many boards is the hard part."]]},
+ {id:"M4",color:"#c53030",hours:30,title:"QEC for hardware engineers",
+  topics:["Classical linear codes refresh: generator G, parity-check H, syndromes","Pauli errors (X, Z, Y); stabilizers as commuting parity checks","Repetition code → rotated surface code; distance d; X and Z checks","Syndrome extraction circuits; hook errors; measurement errors → repeated rounds","Detectors and detector error models (Stim); threshold and LER scaling ≈ (p/p_th)^((d+1)/2)","qLDPC codes: bivariate bicycle / gross code [[144,12,12]]; why ~10× lower overhead","Logical operations at a glance: lattice surgery, magic states (latency-critical)"],
+  map:"Stabilizer = row of H; syndrome = H·e. RSECC / Chip-kill gives you code distance and correlated-failure thinking. New part: two error types, noisy check bits, and a time axis.",
+  hands:"P1 milestone 1: Stim rotated surface code, sample detectors, decode with PyMatching, plot LER vs p for d=3,5,7 and locate the threshold.",
+  nums:["Surface-code threshold ~1% (circuit-level)","Gross code: [[144,12,12]]","Syndrome cycle ~ µs order"],
+  traps:[["Why do you need d rounds of syndrome measurement?","Ancilla measurements are themselves faulty. A single round cannot separate a data error from a measurement error; decoding over space × time does."],
+         ["Below threshold, what happens when you increase d?","Logical error falls exponentially in d. Above threshold, larger codes make it worse — more qubits, more fault locations."],
+         ["Why can't MWPM decode a qLDPC code?","Matching needs each error to flip at most two detectors (graph-like). qLDPC faults flip many checks (hyperedges), so you need BP-family or clustering decoders."]]},
+ {id:"M5",color:"#b7791f",hours:30,title:"Real-time decoders in hardware",
+  topics:["Decoder families: MWPM, Union-Find, BP, BP-OSD, Relay-BP — accuracy vs compactness vs speed","Throughput vs latency; the backlog problem","Sliding-window (space-time) decoding; commit vs buffer regions","FPGA mapping: Tanner-graph message passing as parallel check/variable engines","Fixed-point quantisation of LLRs; impact on logical error rate","Syndrome data bandwidth, aggregation, and decoder-to-controller interfaces","IBM Relay-BP FPGA results: ~24 ns per BP iteration; under 1 µs average per cycle"],
+  map:"Union-Find root table ≈ CAM tracking in your coherency CQ. Parallel check-node engines ≈ your FSM pipes. Backlog ≈ queue overflow without credits — except here you cannot backpressure the qubits.",
+  hands:"P1 milestones 2–5: Python Union-Find reference → SV core → measurement errors with sliding window → Vivado OOC numbers.",
+  nums:["Target: decode faster than syndrome rate","GPU: kernel-launch & transfer latency","FPGA BP iteration ~24 ns (IBM)"],
+  traps:[["Why FPGA and not GPU for real-time decoding?","GPUs add data-transfer and kernel-launch latency that eats the per-round budget. FPGAs give deterministic, pipelined, low-latency processing next to the control electronics."],
+         ["Memory experiment vs logical computation — which needs low latency?","Memory needs throughput only (keep up with syndrome rate). Non-Clifford gates via magic states need latency, because the next operation depends on the decoded result (reaction time)."],
+         ["Why does plain BP fail on quantum codes?","Degeneracy: many error patterns give the same syndrome and are equivalent. BP oscillates between them. Fixes: OSD post-processing (accurate but heavy), or memory/relay variants like Relay-BP (compact, FPGA-friendly)."]]},
+ {id:"M6",color:"#0e7490",hours:10,title:"Cryo-CMOS & scaling",
+  topics:["Why move control cold: wire count and heat load","CMOS at 4 K: higher Vth, steeper subthreshold slope, mobility gain, kink and self-heating effects","Power budget per qubit at 4 K; multiplexing (frequency, time)","Alternatives: SFQ logic; partitioning between room temperature, 4 K and mK","Digital-heavy controller design: low-power sequencers, serial links to 300 K"],
+  map:"This is low-power ASIC design under a hard thermal cap. Your UPF, clock gating and power-aware synthesis experience is directly reusable; only device models change.",
+  hands:"Paper-level exercise: partition the P2 sequencer between 300 K and 4 K; estimate dynamic power per qubit and compare with a ~1 W-class 4 K budget.",
+  nums:["4 K budget ~1 W class","Target: mW or less per qubit","Vth shift: tens to ~100+ mV"],
+  traps:[["Why not put the whole control system at 4 K?","Cooling power at 4 K is about a watt; full AWG + DAC per qubit costs far more. You move only what reduces wiring most per milliwatt: multiplexers, simple sequencers, bias."],
+         ["Will your synthesis libraries work at 4 K?","No. Standard-cell libraries are characterised at −40 °C and above. You need cryo-characterised models, new timing corners and margins."]]},
+ {id:"M7",color:"#7c3aed",hours:8,title:"Software–hardware interface (Qiskit 2.x)",
+  topics:["Qiskit 2.x: Target, ISA circuits, transpiler stages","Runtime primitives (Sampler, Estimator); error mitigation vs correction","Dynamic circuits: if_else, mid-circuit measure, OpenQASM 3 export","Fractional gates on hardware; Qiskit Dynamics for pulse simulation","Where the control stack sits: circuit → scheduled instructions → sequencer"],
+  map:"Transpiler = compiler backend; Target = ISA spec with per-instruction error and duration. Dynamic circuits = branch instructions whose latency your RTL sets.",
+  hands:"P2 milestone 1: Qiskit Dynamics transmon simulation, π-pulse calibration, DRAG sweep showing reduced leakage.",
+  nums:["qiskit.pulse removed in 2.0","Pulse access removed Feb 2025"],
+  traps:[["Error mitigation vs error correction?","Mitigation post-processes noisy results statistically (costly in shots, no scaling). Correction encodes and decodes in real time to suppress logical errors exponentially with code size."]]},
+ {id:"M8",color:"#334155",hours:24,title:"Project completion & interview sprint",
+  topics:["Finish P1 and P2; push to GitHub with README, plots, and numbers","System design drill: decoder for 1000 logical qubits — bandwidth, partitioning, latency","System design drill: control stack for a 1000-qubit system — channels, sync, feed-forward","Trap-question bank: revise all ⚠ items from M0–M7 aloud","Resume rewrite: lead with QEC/control projects, map IBM Power work to coherency/ECC strengths","Two mock interviews (one architecture, one RTL deep dive)"],
+  map:"Frame your story: 'I build low-latency, error-tolerant pipelines at scale — ECC, coherency, PHY timing. QEC decoding and qubit control are the same problems with a quantum error model.'",
+  hands:"Publish both repos; record a 5-minute walkthrough per project for recruiters.",
+  nums:["2 projects","~30 trap Qs","2 system-design drills"],
+  traps:[["Why should a quantum team hire an RTL engineer and not a physicist?","Fault tolerance is now an engineering problem: decoders, control timing and scaling are classical hardware problems with hard latency budgets. Physicists define the error model; you deliver it in silicon at line rate."]]}
+];
+
+const TOTAL = MODULES.reduce((s,m)=>s+m.hours,0);
+const KEY="anima_qroadmap_v1";
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){state={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+function renderModules(){
+  const wrap=document.getElementById("modules");
+  wrap.innerHTML=MODULES.map(m=>`
+  <details class="module" id="mod-${m.id}">
+    <summary>
+      <div class="mid" style="background:${m.color}">${m.id}</div>
+      <div><div class="mtitle">${m.title}</div><div class="mmeta"><span class="wk" data-id="${m.id}"></span> · ${m.hours} h</div></div>
+      <div class="mprog"><span class="pt" data-id="${m.id}">0%</span><div class="bar"><span class="pb" data-id="${m.id}"></span></div></div>
+    </summary>
+    <div class="mbody">
+      <h4>Topics (the 20% that matters)</h4>
+      <ul class="topics">${m.topics.map((t,i)=>{const k=m.id+"_"+i;const c=state[k]?"checked":"";return `<li class="${c?"done":""}"><input type="checkbox" data-k="${k}" ${c}><span>${t}</span></li>`}).join("")}</ul>
+      <h4>VLSI mapping</h4><div class="map"><b>Anchor →</b> ${m.map}</div>
+      <h4>Hands-on</h4><div class="handson">${m.hands}</div>
+      <h4>Numbers to know</h4><div class="nums">${m.nums.map(n=>`<span>${n}</span>`).join("")}</div>
+      <h4>Interview traps</h4>${m.traps.map(t=>`<details class="trapq"><summary>${t[0]}</summary><div>${t[1]}</div></details>`).join("")}
+    </div>
+  </details>`).join("");
+  wrap.querySelectorAll("input[type=checkbox]").forEach(cb=>cb.addEventListener("change",e=>{
+    state[e.target.dataset.k]=e.target.checked; e.target.parentElement.classList.toggle("done",e.target.checked); save(); updateProgress();
+  }));
+}
+
+function plan(){
+  const h=+document.getElementById("hrs").value;
+  document.getElementById("hrsVal").textContent=h;
+  const weeks=Math.ceil(TOTAL/h);
+  document.getElementById("wkTotal").textContent=weeks;
+  document.getElementById("moTotal").textContent=(weeks/4.33).toFixed(1);
+  let cum=0; const g=document.getElementById("gantt"); let html="";
+  MODULES.forEach(m=>{
+    const s=cum, e=cum+m.hours; cum=e;
+    const ws=Math.floor(s/h)+1, we=Math.ceil(e/h);
+    const lbl= ws===we?`Week ${ws}`:`Weeks ${ws}–${we}`;
+    document.querySelectorAll(`.wk[data-id="${m.id}"]`).forEach(x=>x.textContent=lbl);
+    html+=`<div><b>${m.id}</b> ${m.title.split(" ").slice(0,3).join(" ")}…</div><div class="track"><div class="seg" style="left:${s/TOTAL*100}%;width:${m.hours/TOTAL*100}%;background:${m.color}" title="${lbl}">${lbl.replace("Weeks ","W").replace("Week ","W")}</div></div>`;
+  });
+  g.innerHTML=html;
+}
+
+function updateProgress(){
+  let all=0,done=0;
+  MODULES.forEach(m=>{
+    const n=m.topics.length; let d=0;
+    m.topics.forEach((_,i)=>{if(state[m.id+"_"+i])d++});
+    all+=n; done+=d; const p=Math.round(d/n*100);
+    document.querySelector(`.pt[data-id="${m.id}"]`).textContent=p+"%";
+    document.querySelector(`.pb[data-id="${m.id}"]`).style.width=p+"%";
+  });
+  const P=Math.round(done/all*100);
+  document.getElementById("pctMini").textContent=P+"%";
+  document.getElementById("barMini").style.width=P+"%";
+}
+
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{
+  const t=b.parentElement.innerText.replace(/^Copy\s*/,"").replace(/^Resume bullet:\s*/,"");
+  try{navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch(e){}
+}));
+
+// active TOC link
+const links=[...document.querySelectorAll("nav.toc a")];
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle("active",l.getAttribute("href")==="#"+e.target.id))}}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("main section").forEach(s=>obs.observe(s));
+
+renderModules();
+document.getElementById("hrs").addEventListener("input",plan);
+plan(); updateProgress();
+</script>
+</body>
+</html>
