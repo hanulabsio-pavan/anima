@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson: Quantum Computer Architecture for VLSI Engineers</title>
+<style>
+:root{--p:#0066cc;--s:#00b359;--a:#ff6b35;--bg:#fff;--side:#f8f8f8;--ink:#1a1a1a;--line:#ddd;--muted:#555;
+--lb:#e8f1fb;--lg:#e9f8ef;--lo:#fff0e9;--lr:#fdecec;--lv:#f1ecfc}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.6;letter-spacing:.3px}
+.container{display:flex;min-height:100vh}
+aside.sidebar{width:280px;flex:none;background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;padding:24px 18px}
+aside h2{margin:0 0 4px;color:var(--p);font-size:18px}
+aside .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.progress-bar{height:8px;background:#e6e6e6;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--s));transition:width .4s}
+.chapter-count{font-size:12.5px;color:var(--muted);margin:6px 0 16px}
+.toc ul{list-style:none;padding:0;margin:0}
+.toc a{display:block;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;margin-bottom:2px}
+.toc a:hover{background:#eef4fb}
+.toc a.active{background:var(--p);color:#fff}
+.toc a.done::after{content:" ✓";color:var(--s);font-weight:700}
+.toc a.active.done::after{color:#c9ffe0}
+.hamb{display:none}
+main.content{flex:1;min-width:0}
+.chapter{max-width:900px;margin:0 auto;padding:40px 40px 30px;display:none;animation:fade .5s ease-in}
+.chapter.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{color:var(--p);font-size:28px;margin:0 0 8px;line-height:1.25}
+h2{color:var(--p);font-size:22px;margin:2rem 0 .7rem}
+h3{color:#333;font-size:18px;margin:1.4rem 0 .5rem}
+p{margin:.6rem 0}
+.subtitle{font-size:18px;color:var(--muted);margin-top:0}
+.lead{font-size:17px}
+code.i{font-family:Monaco,'Courier New',monospace;font-size:13px;background:var(--lo);padding:1px 6px;border-radius:4px}
+.start-btn,.nav-buttons button,.ctl button{font:inherit;border:none;border-radius:8px;cursor:pointer;transition:.3s}
+.start-btn{background:var(--p);color:#fff;padding:12px 22px;font-size:16px;margin-top:10px}
+.start-btn:hover{background:#004f9e}
+.objectives{background:var(--lb);border-radius:12px;padding:16px 22px}
+.verdict{border-radius:12px;padding:16px 20px;margin:1rem 0;border-left:5px solid}
+.verdict.no{background:var(--lr);border-color:#c53030}
+.verdict.yes{background:var(--lg);border-color:var(--s)}
+.verdict.part{background:var(--lo);border-color:var(--a)}
+.verdict b.tag{display:inline-block;font-size:12px;letter-spacing:.06em;padding:2px 8px;border-radius:6px;color:#fff;margin-right:6px}
+.no b.tag{background:#c53030}.yes b.tag{background:var(--s)}.part b.tag{background:var(--a)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:1rem 0}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f2f6fb;color:var(--p)}
+td:first-child{font-weight:600}
+figure.diagram{margin:1.4rem 0;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fcfdff;animation:fade .8s ease-in}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px;text-align:center}
+svg text{font-family:-apple-system,'Segoe UI',sans-serif}
+.blk{stroke:var(--p);stroke-width:2;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.12));transition:.3s}
+.clk{cursor:pointer}
+.clk:hover .blk{stroke:#003f7f;stroke-width:3}
+.sel .blk{stroke:var(--a);stroke-width:4}
+.lit .blk{stroke:var(--a);stroke-width:4;filter:drop-shadow(0 0 6px rgba(255,107,53,.8))}
+.panel{border:1px solid var(--line);border-left:5px solid var(--a);border-radius:10px;padding:14px 18px;background:#fffaf7;min-height:120px}
+.panel h3{margin-top:0;color:var(--p)}
+.panel dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:0;font-size:14.5px}
+.panel dt{font-weight:600;color:#333}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.ctl button{background:var(--a);color:#fff;padding:8px 14px;font-size:14px}
+.ctl button:hover{background:#e0541f}
+.ctl button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.ctl button:disabled{opacity:.4;cursor:default}
+.stepinfo{background:var(--lb);border-radius:10px;padding:12px 16px;font-size:15px;min-height:70px}
+.stepinfo b{color:var(--p)}
+pre.code-block{position:relative;background:#fff6f1;border:1px solid #ffd3c0;border-radius:10px;padding:14px 14px 14px 0;overflow:auto;font-family:Monaco,'Courier New',monospace;font-size:13px;line-height:1.55;margin:1rem 0}
+pre.code-block .ln{display:inline-block;width:40px;text-align:right;padding-right:12px;color:#b08a78;user-select:none}
+pre.code-block .lang{position:absolute;top:6px;right:70px;font-size:11px;color:#a0705a;font-family:-apple-system,sans-serif}
+.copy-btn{position:absolute;top:6px;right:8px;font-size:11.5px;border:1px solid #ffc3a8;background:#fff;border-radius:6px;padding:2px 9px;cursor:pointer}
+.copy-btn:hover{background:var(--a);color:#fff}
+.kw{color:var(--p);font-weight:600}.st{color:var(--s)}.cm{color:#666;font-style:italic}.nm{color:var(--a)}
+details.collapsible{border:1px solid var(--line);border-radius:10px;margin:1rem 0;background:#fafafa}
+details.collapsible summary{cursor:pointer;padding:11px 16px;font-weight:600;color:var(--p)}
+details.collapsible>div{padding:0 18px 12px}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:1.6rem 0}
+.quiz h3{margin-top:0;color:var(--p)}
+.quiz-question{margin:1rem 0}
+.reveal-btn{font:inherit;font-size:13.5px;background:var(--a);color:#fff;border:none;border-radius:7px;padding:6px 13px;cursor:pointer}
+.reveal-btn:hover{background:#e0541f}
+.answer{display:none;background:#f0f9f4;border-left:4px solid var(--s);padding:10px 14px;border-radius:6px;margin-top:8px;animation:fade .4s}
+.answer.on{display:block}
+.key-takeaways{background:var(--lg);border:1px solid #bfe9cf;border-radius:12px;padding:14px 22px;margin:1.6rem 0}
+.key-takeaways h3{margin-top:0;color:#00863f}
+.nav-buttons{display:flex;justify-content:space-between;margin:2rem 0 1rem}
+.nav-buttons button{background:var(--p);color:#fff;padding:10px 18px}
+.nav-buttons button:hover{background:#004f9e}
+.nav-buttons button:disabled{opacity:.35;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:6px;justify-content:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+@media(max-width:768px){aside.sidebar{position:fixed;left:-290px;z-index:10;transition:.3s}aside.sidebar.open{left:0}
+.hamb{display:block;position:fixed;top:10px;left:10px;z-index:11;background:var(--p);color:#fff;border:none;border-radius:8px;padding:8px 12px}
+.chapter{padding:56px 16px 20px}.panel dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<button class="hamb" aria-label="Open contents" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+<div class="container">
+<aside class="sidebar">
+  <h2>Quantum Computer Architecture</h2>
+  <div class="sub">For VLSI / RTL / interconnect engineers</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="chapter-count" id="chapterCount">0/4 chapters</div>
+  <nav class="toc"><ul>
+    <li><a href="#intro" data-i="0">Start here</a></li>
+    <li><a href="#chapter-1" data-i="1">1 · Your assumptions, corrected</a></li>
+    <li><a href="#chapter-2" data-i="2">2 · The full stack, layer by layer</a></li>
+    <li><a href="#chapter-3" data-i="3">3 · Life of a gate: Python to microwave</a></li>
+    <li><a href="#chapter-4" data-i="4">4 · Where you fit</a></li>
+  </ul></nav>
+</aside>
+
+<main class="content">
+
+<!-- INTRO -->
+<section id="intro" class="chapter intro-page">
+  <h1>Quantum Computer Architecture — a full-stack view</h1>
+  <p class="subtitle">What is inside the box, which parts are classical, and where an RTL engineer actually works.</p>
+  <div class="objectives">
+    <p><b>Estimated time:</b> ~60 minutes, 4 chapters.</p>
+    <p><b>By the end you will be able to:</b></p>
+    <ul>
+      <li>Say exactly which classical concepts (cores, SoC, interconnect, coherency) exist in a quantum computer — and which do not.</li>
+      <li>Draw the nine-layer stack (L0–L8) from qubit chip to Qiskit, with temperature and latency at each layer.</li>
+      <li>Trace one gate from a Python line down to a microwave pulse and back as a measured bit.</li>
+      <li>Place yourself on the stack and name the teams that hire your skill set.</li>
+    </ul>
+  </div>
+  <p style="margin-top:1rem">One sentence to hold on to: <b>a quantum computer is a tiny quantum chip surrounded by a very large classical computer that drives it, reads it and corrects it.</b> Most engineering jobs are in the classical part.</p>
+  <button class="start-btn" onclick="goToChapter(1)">Start Learning →</button>
+</section>
+
+<!-- CH 1 -->
+<section id="chapter-1" class="chapter">
+  <h1>Chapter 1: Your assumptions, corrected</h1>
+  <p class="lead">You asked two questions. Short answers first, then the reasoning.</p>
+
+  <h2>Q1 · Does a quantum computer have cores, SoCs and interconnects?</h2>
+  <div class="verdict part"><b class="tag">PARTLY WRONG</b> <b>The quantum chip (QPU) has none of them.</b> No cores, no caches, no memory hierarchy, no clock, no buses, no packets. <b>The classical system around it has all of them</b> — FPGAs, RFSoCs, control ASICs, decoder hardware, servers and the networks between them.</div>
+
+  <p>Think of the QPU as a <b>register file that is also the ALU</b>. Each qubit stores state <i>and</i> is the place where computation happens. Nothing inside the chip fetches, decodes or schedules. Every gate is an analog microwave or flux pulse <b>sent in from outside</b> at a precise time.</p>
+
+  <figure class="diagram">
+  <svg viewBox="0 0 860 360" role="img" aria-label="Classical SoC versus QPU comparison">
+    <text x="210" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#0066cc">Classical SoC (what you design today)</text>
+    <text x="650" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#0066cc">QPU (inside the fridge, ~10 mK)</text>
+    <g><rect class="blk" x="30" y="45" width="110" height="60" rx="8" fill="#e8f1fb"/><text x="85" y="80" text-anchor="middle" font-size="14">Core 0</text></g>
+    <g><rect class="blk" x="150" y="45" width="110" height="60" rx="8" fill="#e8f1fb"/><text x="205" y="80" text-anchor="middle" font-size="14">Core 1</text></g>
+    <g><rect class="blk" x="270" y="45" width="110" height="60" rx="8" fill="#e8f1fb"/><text x="325" y="80" text-anchor="middle" font-size="14">L2 / L3</text></g>
+    <g><rect class="blk" x="30" y="125" width="350" height="44" rx="8" fill="#fff0e9"/><text x="205" y="152" text-anchor="middle" font-size="14">Coherent fabric: packets, snoops</text></g>
+    <g><rect class="blk" x="30" y="190" width="165" height="56" rx="8" fill="#e9f8ef"/><text x="112" y="222" text-anchor="middle" font-size="14">DDR ctrl + PHY</text></g>
+    <g><rect class="blk" x="215" y="190" width="165" height="56" rx="8" fill="#e9f8ef"/><text x="297" y="222" text-anchor="middle" font-size="14">I/O (PAU, PCIe)</text></g>
+    <text x="205" y="280" text-anchor="middle" font-size="13" fill="#333">Digital · clocked · data moves to compute</text>
+    <text x="205" y="300" text-anchor="middle" font-size="13" fill="#333">Copies are free → coherency is needed</text>
+    <line x1="430" y1="40" x2="430" y2="330" stroke="#ddd" stroke-width="2" stroke-dasharray="6 6"/>
+    <!-- qubit lattice -->
+    <g id="lat"></g>
+    <text x="650" y="280" text-anchor="middle" font-size="13" fill="#333">Analog · no clock · pulses move to the data</text>
+    <text x="650" y="300" text-anchor="middle" font-size="13" fill="#333">Copies impossible (no-cloning) → nothing to keep coherent</text>
+    <circle cx="500" cy="330" r="7" fill="#e8f1fb" stroke="#0066cc" stroke-width="2"/><text x="512" y="334" font-size="12">qubit</text>
+    <rect x="560" y="325" width="22" height="8" fill="#ff6b35" rx="2"/><text x="588" y="334" font-size="12">coupler</text>
+    <rect x="650" y="324" width="12" height="12" fill="#00b359" rx="2"/><text x="667" y="334" font-size="12">readout resonator</text>
+  </svg>
+  <figcaption>Left: everything you know. Right: a QPU is only qubits, couplers and readout resonators wired in a fixed lattice. All "intelligence" lives outside it.</figcaption>
+  </figure>
+
+  <h3>What actually is on a QPU die</h3>
+  <table>
+    <tr><th>Element</th><th>What it does</th><th>Nearest VLSI analogy</th></tr>
+    <tr><td>Qubit (transmon)</td><td>Holds one quantum bit; superconducting circuit at ~4–6 GHz</td><td>A storage cell that is also the compute element</td></tr>
+    <tr><td>Coupler</td><td>Lets two neighbouring qubits interact for a 2-qubit gate</td><td>A hard-wired point-to-point link — no switching, no routing</td></tr>
+    <tr><td>Readout resonator</td><td>Converts qubit state into a microwave response you can measure</td><td>A sense amplifier front-end</td></tr>
+    <tr><td>Control / readout lines</td><td>Bring pulses in, carry readout signals out</td><td>Package pins and bond wires</td></tr>
+  </table>
+
+  <h2>Q2 · Can a coherency engineer fit into quantum computing?</h2>
+  <div class="verdict no"><b class="tag">MISCONCEPTION</b> <b>Cache coherency does not apply to qubits.</b> Coherency exists because classical data can be copied into many caches. The <b>no-cloning theorem</b> forbids copying an unknown quantum state, so there is always exactly one copy. No copies → no MESI, no snoops, no directory.</div>
+  <div class="verdict yes"><b class="tag">BUT</b> <b>Your skill transfers to the classical control plane.</b> Hundreds of controller boards must share measurement results within nanoseconds, agree on a global time base, and keep one consistent record of pending error corrections. That is a distributed-state consistency problem on a deterministic, low-latency fabric — very close to what you do. Chapter 4 maps it in detail.</div>
+
+  <details class="collapsible"><summary>Trap: "coherence" in quantum ≠ "coherency" in your world</summary><div>
+    <p>In quantum computing, <b>coherence</b> means a qubit keeps its phase relationship over time; it is measured as T2 (typically ~100 µs class on IBM devices). "Coherence time" is a qubit quality metric, not a protocol. Mixing the two words in an interview signals unfamiliarity — use "coherency" only for classical caches.</p>
+  </div></details>
+
+  <details class="collapsible"><summary>How does data "move" between qubits, then?</summary><div>
+    <p>Qubits do not move. To make two distant qubits interact, the compiler inserts <b>SWAP</b> gates along the coupler graph (each SWAP = 3 two-qubit gates, each adding error). This routing is decided <b>statically at compile time</b> — like a fixed schedule on a hard-wired mesh, not a runtime NoC. Between chips, IBM's roadmap uses quantum links (l-couplers) and, later, entanglement-based transfer; these are physics devices, but they need classical coordination.</p>
+  </div></details>
+
+  <pre class="code-block" data-lang="Python"><code># Why routing matters: the coupler graph is fixed hardware
+from qiskit import QuantumCircuit, transpile
+from qiskit_ibm_runtime.fake_provider import FakeTorino   # 133-qubit Heron model
+
+qc = QuantumCircuit(2)
+qc.cx(0, 1)                        # logical: qubit 0 talks to qubit 1
+
+backend = FakeTorino()
+# Force the two logical qubits onto physical qubits that are NOT neighbours
+isa = transpile(qc, backend, initial_layout=[0, 20], optimization_level=1)
+print(isa.count_ops())             # extra CZ gates appear: SWAP chain inserted
+print(backend.coupling_map.distance(0, 20))   # hops on the coupler graph</code></pre>
+
+  <div class="quiz"><h3>Self-check</h3>
+    <div class="quiz-question"><p><strong>Q1:</strong> Where is the "instruction decoder" of a superconducting quantum computer physically located?</p>
+      <button class="reveal-btn">Reveal Answer</button>
+      <div class="answer">Outside the fridge, in classical control electronics (sequencers on FPGAs/ASICs). The QPU only receives analog pulses.</div></div>
+    <div class="quiz-question"><p><strong>Q2:</strong> Pick the correct statement: (a) qubits are cached near the gate units; (b) a qubit's state can be broadcast to two controllers; (c) a measurement result (a classical bit) can be broadcast to many controllers.</p>
+      <button class="reveal-btn">Reveal Answer</button>
+      <div class="answer"><b>(c).</b> After measurement the result is an ordinary bit, so it can be copied freely. (a) No caches exist. (b) Violates no-cloning.</div></div>
+  </div>
+
+  <section class="key-takeaways"><h3>Key Takeaways</h3><ul>
+    <li>QPU = qubits + couplers + readout resonators. No cores, cache, clock or packet network.</li>
+    <li>All control, timing and decision-making is classical and sits outside the QPU.</li>
+    <li>No-cloning ⇒ one copy of each qubit ⇒ cache coherency has nothing to protect.</li>
+    <li>Classical bits <i>after</i> measurement do need fast, consistent distribution — that is where your skill lands.</li>
+  </ul></section>
+  <div class="nav-buttons"><button class="prev-btn" onclick="previousChapter()">← Previous</button><button class="next-btn" onclick="nextChapter()">Next →</button></div>
+</section>
+
+<!-- CH 2 -->
+<section id="chapter-2" class="chapter">
+  <h1>Chapter 2: The full stack, layer by layer</h1>
+  <p class="lead">Nine layers (L0–L8) from the qubit chip to the user's Python code. <b>Click any layer</b> to see what it is, where it sits physically, its timescale and who builds it.</p>
+
+  <figure class="diagram">
+  <svg viewBox="0 0 860 490" id="stackSvg" role="img" aria-label="Quantum computing stack">
+    <text x="70" y="22" font-size="12" fill="#555">LAYER</text>
+    <text x="560" y="22" font-size="12" fill="#555">WHERE / TEMP</text>
+    <text x="735" y="22" font-size="12" fill="#555">TIMESCALE</text>
+    <g id="stackLayers"></g>
+    <!-- brackets -->
+    <line x1="22" y1="34" x2="22" y2="218" stroke="#7c3aed" stroke-width="3"/><text x="14" y="126" font-size="12" fill="#7c3aed" transform="rotate(-90 14 126)" text-anchor="middle">SOFTWARE</text>
+    <line x1="22" y1="236" x2="22" y2="372" stroke="#ff6b35" stroke-width="3"/><text x="14" y="304" font-size="12" fill="#ff6b35" transform="rotate(-90 14 304)" text-anchor="middle">CLASSICAL HW</text>
+    <line x1="22" y1="390" x2="22" y2="478" stroke="#0066cc" stroke-width="3"/><text x="14" y="434" font-size="12" fill="#0066cc" transform="rotate(-90 14 434)" text-anchor="middle">CRYO + QPU</text>
+  </svg>
+  <figcaption>Software runs in a data centre; classical hardware spans room temperature to 4 K; the quantum layer sits at ~10 mK.</figcaption>
+  </figure>
+  <div class="panel" id="layerPanel"><h3>Click a layer above</h3><p>Details appear here.</p></div>
+
+  <h2>Three facts the diagram hides</h2>
+  <h3>1. Timescales differ by a factor of ~10⁹</h3>
+  <p>Software works in milliseconds to seconds. The control hardware works in nanoseconds. A two-qubit gate lasts tens of nanoseconds; a measurement ~1 µs; a qubit loses its state in ~100 µs. Anything that must react <i>during</i> a circuit — feed-forward, error correction — has to live in hardware, not software.</p>
+  <h3>2. The "quantum ISA" is a layer, not a single document</h3>
+  <p>There are three levels, and engineers mean different ones by "ISA":</p>
+  <table>
+    <tr><th>Level</th><th>Example</th><th>Your analogy</th></tr>
+    <tr><td>Portable language / IR</td><td>OpenQASM 3: gates, measure, if/else, loops, timing (<code class="i">delay</code>, <code class="i">stretch</code>)</td><td>Assembly language</td></tr>
+    <tr><td>Backend ISA circuit</td><td>Only native gates of one device, e.g. Heron: <code class="i">cz, rz, sx, x</code> + measure, reset, delay, if_else (plus fractional <code class="i">rx, rzz</code>)</td><td>Machine code for one microarchitecture; the <b>Target</b> object is the ISA spec with per-instruction error and duration</td></tr>
+    <tr><td>Control-system instructions</td><td>Sequencer programs: play waveform W on channel C at time t, shift phase, wait, branch on bit</td><td>Microcode / DDR PHY command sequence — proprietary, written by control-system RTL & firmware teams</td></tr>
+  </table>
+  <h3>3. Wiring is the real scaling wall</h3>
+  <p>Each qubit needs drive lines, couplers need flux lines, readout is multiplexed. Every cable leaks heat into stages whose cooling power is tiny (microwatts at the coldest stage). This is why the industry wants control logic at 4 K — <b>cryo-CMOS</b> — and why multiplexing and dense flex cabling are active engineering areas.</p>
+
+  <pre class="code-block" data-lang="Python"><code># Reading the "ISA spec" of a real device: the Target
+from qiskit_ibm_runtime.fake_provider import FakeTorino
+t = FakeTorino().target
+
+print(t.operation_names)                  # native instructions = the backend ISA
+cz = t["cz"][(0, 1)]                      # properties of one 2-qubit instruction
+print("CZ error:", cz.error, " duration (s):", cz.duration)
+print("SX q0 duration (s):", t["sx"][(0,)].duration)
+print("RZ q0 duration (s):", t["rz"][(0,)].duration)   # 0 -> virtual gate (phase update)</code></pre>
+
+  <details class="collapsible"><summary>Advanced: why is RZ free?</summary><div>
+    <p>An RZ rotation only changes the reference phase used for every later pulse on that qubit. The control hardware adds an offset to the NCO phase accumulator — zero time, near-zero error. It is a <b>frame change</b>, not a pulse. Your phase-interpolator and NCO background makes this intuitive.</p>
+  </div></details>
+
+  <div class="quiz"><h3>Self-check</h3>
+    <div class="quiz-question"><p><strong>Q1:</strong> A circuit measures qubit 3 and, if the result is 1, applies X to qubit 7 within 500 ns. Which layer makes that decision?</p>
+      <button class="reveal-btn">Reveal Answer</button>
+      <div class="answer">The classical control hardware (layer 3, real-time control). Software layers are 10⁴–10⁶ times too slow.</div></div>
+    <div class="quiz-question"><p><strong>Q2:</strong> Short answer — what is the difference between an OpenQASM 3 program and an ISA circuit?</p>
+      <button class="reveal-btn">Reveal Answer</button>
+      <div class="answer">OpenQASM 3 can use any gate and any qubit pairing. An ISA circuit uses only one device's native gates on physically connected qubits, after layout, routing and basis translation by the transpiler.</div></div>
+  </div>
+
+  <section class="key-takeaways"><h3>Key Takeaways</h3><ul>
+    <li>Stack: QPU → signal delivery → control/readout electronics → real-time decode & feed-forward → control compiler → runtime → transpiler → SDK/apps.</li>
+    <li>Nanosecond decisions live in hardware; millisecond work lives in software.</li>
+    <li>"Quantum ISA" has three levels; RTL engineers work at the lowest one.</li>
+    <li>Wiring and heat, not qubit design alone, limit scale — a classical engineering problem.</li>
+  </ul></section>
+  <div class="nav-buttons"><button class="prev-btn" onclick="previousChapter()">← Previous</button><button class="next-btn" onclick="nextChapter()">Next →</button></div>
+</section>
+
+<!-- CH 3 -->
+<section id="chapter-3" class="chapter">
+  <h1>Chapter 3: Life of a gate — Python to microwave and back</h1>
+  <p class="lead">Follow one small program through every layer. Use <b>Auto-play</b> or step manually; the active block lights up.</p>
+
+  <pre class="code-block" data-lang="Python"><code>from qiskit import QuantumCircuit
+qc = QuantumCircuit(2, 2)
+qc.h(0)
+qc.cx(0, 1)                         # Bell pair
+qc.measure(0, 0)                    # mid-circuit measurement
+with qc.if_test((qc.clbits[0], 1)): # feed-forward: decided in hardware
+    qc.x(1)
+qc.measure(1, 1)</code></pre>
+
+  <figure class="diagram">
+  <svg viewBox="0 0 860 420" role="img" aria-label="Gate lifecycle flow">
+    <g id="flow"></g>
+    <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0066cc"/></marker></defs>
+  </svg>
+  <figcaption>Top row: compile and send (software, ms). Bottom row: execute and measure (hardware, ns–µs). Right edge: the fridge.</figcaption>
+  </figure>
+  <div class="ctl">
+    <button id="playBtn">▶️ Start Auto-Demo</button>
+    <button class="sec" id="prevStep">◀ Step back</button>
+    <button class="sec" id="nextStep">Step ▶</button>
+    <button class="sec" id="resetStep">Reset</button>
+    <span id="stepLbl" style="font-size:14px;color:#555"></span>
+  </div>
+  <div class="stepinfo" id="stepInfo">Press Step or Auto-Demo.</div>
+
+  <h2>What the control hardware actually receives</h2>
+  <p>After the transpiler, the circuit is an ISA circuit. The control compiler lowers it into timed per-channel instructions. The format below is illustrative — every vendor's sequencer ISA differs — but the shape is universal.</p>
+  <pre class="code-block" data-lang="pseudo"><code>// ISA circuit (after transpile, Heron-style basis)
+rz(pi/2) q0;  sx q0;  rz(pi/2) q0;        // H decomposed
+rz(-pi/2) q1; sx q1;  cz q0,q1; ...        // CX -> CZ + single-qubit gates
+measure q0 -> c0;
+if (c0 == 1) { x q1; }
+
+// Lowered sequencer program (illustrative)
+t=0     FRAME   ch_q0  +90deg          // rz: phase update only, 0 ns
+t=0     PLAY    ch_q0  wf_sx_q0        // ~tens of ns DRAG pulse
+t=36    FRAME   ch_q0  +90deg
+t=40    PLAY    ch_cpl01 wf_cz         // flux pulse on tunable coupler
+t=120   MEAS    ro_line0 q0 -> r0      // ~1 us readout tone + capture
+t=1150  WAITBIT r0                     // result arrives via readout DSP
+t=1150  JMPIF   r0==0  skip
+        PLAY    ch_q1  wf_x_q1         // conditional pulse on another channel
+skip:   MEAS    ro_line0 q1 -> r1</code></pre>
+
+  <details class="collapsible"><summary>Advanced: why the readout chain dominates feed-forward latency</summary><div>
+    <p>Readout integration takes ~hundreds of ns to ~1 µs. Then the bit must travel from the readout board that captured it to the controller driving qubit 1 — possibly a different board in a different rack. That distribution network, with a guaranteed worst-case latency, is the hard part. It is the closest thing to a "snoop broadcast with a deadline" you will find in a quantum system.</p>
+  </div></details>
+
+  <div class="quiz"><h3>Self-check</h3>
+    <div class="quiz-question"><p><strong>Q1:</strong> In the flow, which steps happen before the job reaches the fridge, and roughly how long do they take?</p>
+      <button class="reveal-btn">Reveal Answer</button>
+      <div class="answer">Steps 1–4: circuit build, transpile, runtime submit and control compile — milliseconds to seconds, all in software on classical servers.</div></div>
+    <div class="quiz-question"><p><strong>Q2:</strong> The H gate became <code class="i">rz·sx·rz</code>. How many physical pulses does the qubit receive?</p>
+      <button class="reveal-btn">Reveal Answer</button>
+      <div class="answer">One (the SX pulse). Both RZs are frame updates in the NCO.</div></div>
+  </div>
+
+  <section class="key-takeaways"><h3>Key Takeaways</h3><ul>
+    <li>Software compiles once; hardware then replays a timed pulse program with ns precision.</li>
+    <li>Gates become waveforms on channels; RZ becomes a phase update.</li>
+    <li>Measurement flows back up as an ordinary bit through ADC → DSP → discriminator.</li>
+    <li>Conditional logic (if/else) executes in control hardware within the qubit coherence budget.</li>
+  </ul></section>
+  <div class="nav-buttons"><button class="prev-btn" onclick="previousChapter()">← Previous</button><button class="next-btn" onclick="nextChapter()">Next →</button></div>
+</section>
+
+<!-- CH 4 -->
+<section id="chapter-4" class="chapter">
+  <h1>Chapter 4: Where you fit</h1>
+  <p class="lead">The same stack, coloured by how directly your profile — RTL, DDR PHY, ECC, coherency command queues, timing closure — transfers.</p>
+
+  <figure class="diagram">
+  <svg viewBox="0 0 860 460" role="img" aria-label="Fit heat map on the stack">
+    <g id="fitLayers"></g>
+  </svg>
+  <div class="legend"><span><i style="background:#00b359"></i>Strong fit — day-one relevant</span><span><i style="background:#ffb347"></i>Medium — 6–12 months of learning</span><span><i style="background:#cfd8e3"></i>Weak — different discipline</span></div>
+  <figcaption>Your best entry points sit in the middle of the stack: classical hardware that must meet quantum timing.</figcaption>
+  </figure>
+
+  <h2>So, is there an "interconnect team" in quantum computing?</h2>
+  <div class="verdict part"><b class="tag">REFRAME</b> There is no team called "coherency". The equivalent work is called <b>real-time control systems</b>, <b>QEC control systems</b> or <b>control-system architecture</b>. Here is the direct mapping of problems you already solve:</div>
+  <table>
+    <tr><th>Your problem today (PAU / Nest)</th><th>Quantum control-plane equivalent</th></tr>
+    <tr><td>Snoop broadcast and response combining within a protocol window</td><td>Distributing a measurement bit from the readout board to every controller that needs it, with a hard worst-case latency (feed-forward)</td></tr>
+    <tr><td>Command queue ownership, ordering, CAM-based conflict tracking</td><td>The <b>Pauli frame</b>: one authoritative record of pending corrections per qubit, updated by the decoder and read by controllers — single owner, strict ordering</td></tr>
+    <tr><td>Master in one system, snooper in another (Memory Inception)</td><td>Multi-module QPUs: each module's decoder must exchange boundary syndromes with its neighbour during joint logical operations</td></tr>
+    <tr><td>Multi-hop routing on the Nest fabric</td><td>Syndrome aggregation network: thousands of readout bits per µs funnelled to decoder FPGAs/ASICs</td></tr>
+    <tr><td>DDR PHY deterministic latency, deskew, training</td><td>Global time base and channel deskew across hundreds of DAC/ADC channels; periodic recalibration</td></tr>
+    <tr><td>RSECC / Chip-kill decode pipelines</td><td>Real-time QEC decoders that must keep pace with the syndrome stream</td></tr>
+  </table>
+
+  <p>A small RTL sketch of the first row — broadcasting a measurement result with fixed, known latency. Note the design goal: <b>deterministic</b> latency, not average latency.</p>
+  <pre class="code-block" data-lang="SystemVerilog"><code>// Fixed-latency measurement-result broadcast (illustrative)
+module meas_bcast #(
+  parameter int N_CTRL  = 16,   // controller boards that may consume the bit
+  parameter int LAT_CYC = 8     // guaranteed pipeline depth, same for every path
+)(
+  input  logic                 clk, rst_n,
+  input  logic                 res_vld,      // from readout discriminator
+  input  logic                 res_bit,
+  input  logic [7:0]           res_qubit,
+  input  logic [31:0]          res_tstamp,   // global time base
+  output logic [N_CTRL-1:0]    out_vld,
+  output logic                 out_bit   [N_CTRL],
+  output logic [31:0]          out_tstamp[N_CTRL]
+);
+  // Balanced pipeline: every destination sees the result exactly LAT_CYC later,
+  // so the sequencer can schedule the conditional pulse at a compile-time-known slot.
+  logic        v [LAT_CYC];
+  logic        b [LAT_CYC];
+  logic [31:0] ts[LAT_CYC];
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      for (int i = 0; i < LAT_CYC; i++) v[i] <= 1'b0;
+    end else begin
+      v[0] <= res_vld;  b[0] <= res_bit;  ts[0] <= res_tstamp;
+      for (int i = 1; i < LAT_CYC; i++) begin
+        v[i] <= v[i-1]; b[i] <= b[i-1]; ts[i] <= ts[i-1];
+      end
+    end
+  end
+  for (genvar c = 0; c < N_CTRL; c++) begin : g_fan
+    assign out_vld[c]    = v[LAT_CYC-1];      // subscription masks omitted
+    assign out_bit[c]    = b[LAT_CYC-1];
+    assign out_tstamp[c] = ts[LAT_CYC-1];
+  end
+endmodule</code></pre>
+
+  <details class="collapsible"><summary>Honest limits of this mapping</summary><div>
+    <ul>
+      <li>These teams are small compared with CPU teams. Titles vary: "Quantum Control Systems Engineer", "QEC Control Systems Engineer", "FPGA Engineer, Quantum".</li>
+      <li>You will need enough quantum knowledge to understand <i>why</i> a latency budget exists — mainly qubit coherence times and the QEC cycle. You do not need the physics derivations.</li>
+      <li>Analog/RF knowledge (IQ modulation, noise, data converters) is expected in control roles; that is your main gap, and your DDR PHY digital–analog boundary work is the bridge.</li>
+    </ul>
+  </div></details>
+
+  <div class="quiz"><h3>Self-check</h3>
+    <div class="quiz-question"><p><strong>Q1:</strong> An interviewer asks: "How would your coherency experience help us?" Give a one-line answer.</p>
+      <button class="reveal-btn">Reveal Answer</button>
+      <div class="answer">"Qubits need no coherency, but your control plane does need distributed classical state — measurement results and the Pauli frame — delivered consistently under hard latency bounds. That is the problem I solve today in coherency command queues."</div></div>
+    <div class="quiz-question"><p><strong>Q2:</strong> Rank for your profile: QPU device design, real-time decoder RTL, transpiler development.</p>
+      <button class="reveal-btn">Reveal Answer</button>
+      <div class="answer">1. Real-time decoder RTL (strong). 2. Transpiler development (medium — routing ideas transfer, but it is compiler software). 3. QPU device design (weak — microwave physics and fabrication).</div></div>
+  </div>
+
+  <section class="key-takeaways"><h3>Key Takeaways</h3><ul>
+    <li>Your fit is in classical hardware that serves the QPU: control electronics, feed-forward networks, decoders, cryo-CMOS digital.</li>
+    <li>Coherency skill transfers as consistent, deterministic distribution of classical state — not as cache protocols.</li>
+    <li>Search for "control systems", "QEC", "real-time", "FPGA quantum" — not "interconnect" or "coherency".</li>
+    <li>Next step: revisit the roadmap with this map — M2 trains you for L4, M3 and M5 for L3.</li>
+  </ul></section>
+  <div class="nav-buttons"><button class="prev-btn" onclick="previousChapter()">← Previous</button><button class="next-btn" onclick="nextChapter()" disabled>Done ✓</button></div>
+</section>
+</main>
+</div>
+
+<script>
+/* ---------- data ---------- */
+const LAYERS=[
+ {n:"8",name:"Applications & algorithms",tsShort:"min–hours",where:"User / cloud",ts:"minutes–hours",col:"#f1ecfc",
+  what:"Problem formulation: chemistry, optimisation, sampling; hybrid quantum–classical workflows on HPC.",
+  who:"Domain scientists, algorithm researchers",fit:0},
+ {n:"7",name:"SDK: Qiskit circuits & primitives",tsShort:"ms–s",where:"User's machine / cloud",ts:"ms–s",col:"#f1ecfc",
+  what:"Build circuits; call Sampler / Estimator primitives; error-mitigation options.",
+  who:"Software engineers, developer-experience teams",fit:0},
+ {n:"6",name:"Compiler: transpiler",tsShort:"ms–s",where:"Classical server",ts:"ms–s",col:"#f1ecfc",
+  what:"Layout (logical→physical qubits), routing (SWAP insertion), basis translation, scheduling → ISA circuit.",
+  who:"Compiler engineers",fit:1},
+ {n:"5",name:"Runtime & orchestration",tsShort:"ms",where:"Data centre next to the QPU",ts:"ms",col:"#f1ecfc",
+  what:"Job queues, sessions, sends ISA circuits / OpenQASM 3 to the control system, returns results; links QPU with CPU/GPU clusters.",
+  who:"Systems / distributed-software engineers",fit:1},
+ {n:"4",name:"Control compiler & sequencer",tsShort:"µs / ns",where:"Control racks, 300 K",ts:"µs to compile; ns to issue",col:"#fff0e9",
+  what:"Lowers ISA instructions to timed per-channel programs; sequencers (FPGA/ASIC) issue PLAY / FRAME / MEAS / branch with ns determinism.",
+  who:"Control-system RTL, firmware, embedded engineers",fit:2},
+ {n:"3",name:"Real-time control: readout DSP, feed-forward, QEC decode",tsShort:"ns–µs",where:"Control racks, 300 K (future: partly 4 K)",ts:"ns–µs",col:"#fff0e9",
+  what:"Demodulate and discriminate readout; distribute results to controllers; decode syndromes; maintain the Pauli frame.",
+  who:"FPGA/ASIC designers, real-time systems architects",fit:2},
+ {n:"2",name:"Analog front-end: DAC/ADC, RF up/down-conversion",tsShort:"sub-ns",where:"300 K → 4 K",ts:"sub-ns sampling",col:"#fff0e9",
+  what:"Waveform DACs, ADCs, mixers or direct-RF converters (RFSoC), amplifiers; cryo-CMOS controllers in future systems.",
+  who:"Mixed-signal, RF and cryo-CMOS designers",fit:1},
+ {n:"1",name:"Signal delivery & cryogenics",tsShort:"—",where:"300 K → 4 K → ~10 mK",ts:"—",col:"#e8f1fb",
+  what:"Coax/flex cables, attenuators, filters, isolators, cryogenic amplifiers; dilution refrigerator.",
+  who:"Microwave, cryogenic and mechanical engineers",fit:0},
+ {n:"0",name:"QPU: qubits, couplers, resonators",tsShort:"10s ns–100s µs",where:"~10 mK",ts:"gates ~tens of ns; T1 ~100s of µs",col:"#e8f1fb",
+  what:"Superconducting circuits on a chip, fixed coupling lattice; packaging and chip-to-chip links.",
+  who:"Device physicists, microwave designers, fab engineers",fit:0}
+];
+const FITC=["#cfd8e3","#ffb347","#00b359"], FITT=["Weak","Medium","Strong"];
+const FITWHY=[
+ "Algorithms — discards your hardware edge.",
+ "Pure software layer.",
+ "Routing on a fixed graph is familiar, but this is compiler work.",
+ "Systems software; useful context, not your core.",
+ "Sequencer RTL, deterministic timing, CDC — your DDR PHY/controller background applies directly.",
+ "Decoders (ECC), result distribution (coherency-like), pipelines under hard deadlines — your strongest entry point.",
+ "Cryo-CMOS digital and converter interfaces: ASIC flow, UPF, low power transfer; RF is the gap.",
+ "Microwave / cryogenic discipline.",
+ "Physics and fabrication."
+];
+
+/* ---------- ch1 lattice ---------- */
+(function(){
+  const g=document.getElementById("lat"); let s="";
+  const xs=[500,575,650,725,800], ys=[60,135,210];
+  ys.forEach(y=>xs.forEach((x,i)=>{ if(i<4) s+=`<rect x="${x+9}" y="${y-4}" width="57" height="8" fill="#ff6b35" rx="2"/>`; }));
+  xs.forEach(x=>[0,1].forEach(j=>{ s+=`<rect x="${x-4}" y="${ys[j]+9}" width="8" height="57" fill="#ff6b35" rx="2"/>`; }));
+  ys.forEach(y=>xs.forEach(x=>{ s+=`<rect x="${x+8}" y="${y-22}" width="12" height="12" fill="#00b359" rx="2"/><circle cx="${x}" cy="${y}" r="13" fill="#e8f1fb" stroke="#0066cc" stroke-width="2"/>`; }));
+  g.innerHTML=s;
+})();
+
+/* ---------- ch2 stack ---------- */
+function drawStack(id,mode){
+  const g=document.getElementById(id); let s="";
+  LAYERS.forEach((L,i)=>{
+    const y=34+i*(mode==="fit"?46:48)+(i>=4?(mode==="fit"?0:10):0)+(i>=7?(mode==="fit"?0:10):0);
+    const fill=mode==="fit"?FITC[L.fit]:L.col;
+    s+=`<g class="clk" data-i="${i}" tabindex="0" role="button" aria-label="${L.name}">
+      <rect class="blk" x="${mode==="fit"?20:34}" y="${y}" width="${mode==="fit"?820:806}" height="40" rx="8" fill="${fill}"/>
+      <text x="${mode==="fit"?40:52}" y="${y+25}" font-size="14" font-weight="700" fill="${mode==='fit'?'#1a1a1a':'#0066cc'}">L${L.n}</text>
+      <text x="${mode==="fit"?80:92}" y="${y+25}" font-size="14">${L.name}</text>`;
+    if(mode==="fit") s+=`<text x="820" y="${y+25}" font-size="13" font-weight="700" text-anchor="end">${FITT[L.fit]}</text>`;
+    else s+=`<text x="560" y="${y+25}" font-size="12" fill="#333">${L.where.length>25?L.where.slice(0,24)+"…":L.where}</text><text x="735" y="${y+25}" font-size="12" fill="#333">${L.tsShort}</text>`;
+    s+=`</g>`;
+  });
+  g.innerHTML=s;
+  g.querySelectorAll(".clk").forEach(el=>{
+    const f=()=>{g.querySelectorAll(".clk").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");
+      const L=LAYERS[+el.dataset.i];
+      if(mode==="fit"){return;}
+      document.getElementById("layerPanel").innerHTML=`<h3>L${L.n} · ${L.name}</h3><dl>
+        <dt>What it does</dt><dd>${L.what}</dd><dt>Where / temperature</dt><dd>${L.where}</dd>
+        <dt>Timescale</dt><dd>${L.ts}</dd><dt>Who builds it</dt><dd>${L.who}</dd>
+        <dt>Fit for you</dt><dd><b style="color:${L.fit==2?'#00863f':L.fit==1?'#c26a00':'#555'}">${FITT[L.fit]}</b> — ${FITWHY[+el.dataset.i]}</dd></dl>`;};
+    el.addEventListener("click",f); el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();}});
+  });
+}
+drawStack("stackLayers","stack");
+drawStack("fitLayers","fit");
+document.querySelectorAll("#fitLayers .clk").forEach((el,i)=>{const t=document.createElementNS("http://www.w3.org/2000/svg","title");t.textContent=FITWHY[i];el.appendChild(t);});
+
+/* ---------- ch3 flow ---------- */
+const STEPS=[
+ {x:20,y:40,l:"1 · Qiskit circuit",d:"<b>Software (your laptop).</b> H, CX, measure, if_test — logical gates on logical qubits. No hardware knowledge yet."},
+ {x:230,y:40,l:"2 · Transpiler",d:"<b>Compiler.</b> Picks physical qubits that share a coupler, translates H→RZ·SX·RZ and CX→CZ+1Q gates, schedules. Output: ISA circuit."},
+ {x:440,y:40,l:"3 · Runtime",d:"<b>Orchestration (data centre).</b> Queues the job, sends the ISA circuit / OpenQASM 3 to the control system. Milliseconds."},
+ {x:650,y:40,l:"4 · Control compiler",d:"<b>Classical control.</b> Converts each instruction into channel + waveform + timestamp. RZ becomes a phase offset only."},
+ {x:650,y:250,l:"5 · Sequencer + DAC",d:"<b>Control hardware, ns domain.</b> At time t the sequencer plays the waveform; the NCO modulates it to the qubit frequency (~5 GHz); DAC outputs it."},
+ {x:650,y:330,l:"6 · Fridge → QPU",d:"<b>Signal delivery.</b> Pulse travels down attenuated lines to ~10 mK. The qubit rotates; the CZ uses a flux pulse on the tunable coupler."},
+ {x:440,y:290,l:"7 · Readout + amplify",d:"<b>Measurement.</b> A tone probes the readout resonator; the reflected signal is amplified (cryogenic amplifiers) and digitised by an ADC. ~1 µs."},
+ {x:230,y:290,l:"8 · Readout DSP",d:"<b>Control hardware.</b> Demodulate, integrate with a matched filter, threshold in the IQ plane → one classical bit."},
+ {x:20,y:290,l:"9 · Feed-forward / result",d:"<b>Decision.</b> Bit is routed to the controller of qubit 1; if 1, X is played — all inside hardware, sub-µs. Final bits return up the stack as counts."}
+];
+(function(){
+  const g=document.getElementById("flow"); let s="";
+  s+=`<rect x="630" y="230" width="220" height="185" rx="12" fill="none" stroke="#0066cc" stroke-dasharray="5 5"/><text x="740" y="226" font-size="11" fill="#0066cc" text-anchor="middle">fridge boundary (lines enter here)</text>`;
+  s+=`<text x="20" y="22" font-size="12" fill="#7c3aed" font-weight="700">SOFTWARE · ms–s</text><text x="20" y="275" font-size="12" fill="#ff6b35" font-weight="700">HARDWARE · ns–µs</text>`;
+  const arrows=[[210,70,228,70],[420,70,438,70],[630,70,648,70],[740,100,740,248],[740,310,740,328],[648,320,632,320],[440,320,422,320],[230,320,212,320]];
+  arrows.forEach(a=>s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="#0066cc" stroke-width="2" marker-end="url(#ar)"/>`);
+  s+=`<path d="M650,340 C600,380 520,380 530,352" fill="none" stroke="#0066cc" stroke-width="2" stroke-dasharray="4 3"/>`;
+  STEPS.forEach((st,i)=>{const fill=i<4?"#f1ecfc":(i==5?"#e8f1fb":"#fff0e9");
+    s+=`<g id="st${i}"><rect class="blk" x="${st.x}" y="${st.y}" width="190" height="60" rx="10" fill="${fill}"/><text x="${st.x+95}" y="${st.y+35}" text-anchor="middle" font-size="13.5">${st.l}</text></g>`;});
+  g.innerHTML=s;
+})();
+let cur=-1,timer=null;
+function setStep(i){cur=Math.max(-1,Math.min(STEPS.length-1,i));
+  STEPS.forEach((_,k)=>document.getElementById("st"+k).classList.toggle("lit",k===cur));
+  document.getElementById("stepInfo").innerHTML=cur<0?"Press Step or Auto-Demo.":STEPS[cur].d;
+  document.getElementById("stepLbl").textContent=cur<0?"":`Step ${cur+1} of ${STEPS.length}`;
+  document.getElementById("prevStep").disabled=cur<=0;
+  document.getElementById("nextStep").disabled=cur>=STEPS.length-1;}
+function stopAuto(){clearInterval(timer);timer=null;document.getElementById("playBtn").textContent="▶️ Start Auto-Demo";}
+document.getElementById("playBtn").onclick=()=>{ if(timer){stopAuto();return;}
+  document.getElementById("playBtn").textContent="⏸️ Stop Auto-Demo"; if(cur>=STEPS.length-1)setStep(-1); setStep(cur+1);
+  timer=setInterval(()=>{ if(cur>=STEPS.length-1){stopAuto();return;} setStep(cur+1);},2200);};
+document.getElementById("nextStep").onclick=()=>{stopAuto();setStep(cur+1)};
+document.getElementById("prevStep").onclick=()=>{stopAuto();setStep(cur-1)};
+document.getElementById("resetStep").onclick=()=>{stopAuto();setStep(-1)};
+setStep(-1);
+
+/* ---------- code blocks ---------- */
+const KW={Python:/\b(from|import|with|as|for|in|if|else|print|def|return|True|False|None)\b/g,
+ SystemVerilog:/\b(module|endmodule|parameter|int|input|output|logic|always_ff|posedge|negedge|or|if|else|begin|end|for|genvar|assign|generate)\b/g,
+ pseudo:/\b(PLAY|FRAME|MEAS|WAITBIT|JMPIF|measure|if|rz|sx|cz|x)\b/g};
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function hl(line,lang){
+  let cmt="",code=line; const ci=lang==="Python"?line.indexOf("#"):line.indexOf("//");
+  if(ci>=0){cmt=line.slice(ci);code=line.slice(0,ci);}
+  let h=esc(code).replace(/("[^"]*"|'[^']*')/g,'<span class="st">$1</span>')
+    .replace(/\b(\d+(\.\d+)?)\b/g,'<span class="nm">$1</span>');
+  const re=KW[lang]; if(re) h=h.replace(/(<[^>]+>)|([^<]+)/g,(m,tag,txt)=>tag?tag:txt.replace(re,'<span class="kw">$1</span>'));
+  return h+(cmt?`<span class="cm">${esc(cmt)}</span>`:"");
+}
+document.querySelectorAll("pre.code-block").forEach(pre=>{
+  const lang=pre.dataset.lang||""; const raw=pre.querySelector("code").textContent;
+  pre.querySelector("code").innerHTML=raw.split("\n").map((l,i)=>`<span class="ln">${i+1}</span>${hl(l,lang)}`).join("\n");
+  const b=document.createElement("button");b.className="copy-btn";b.textContent="Copy";
+  b.onclick=()=>{try{navigator.clipboard.writeText(raw);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)}catch(e){}};
+  const t=document.createElement("span");t.className="lang";t.textContent=lang;pre.append(t,b);
+});
+
+/* ---------- quiz ---------- */
+let qs={};try{qs=JSON.parse(sessionStorage.getItem("qca_quiz")||"{}")}catch(e){}
+document.querySelectorAll(".reveal-btn").forEach((b,i)=>{const a=b.nextElementSibling;
+  const set=on=>{a.classList.toggle("on",on);b.textContent=on?"Hide Answer":"Reveal Answer";};
+  set(!!qs[i]); b.onclick=()=>{qs[i]=!a.classList.contains("on");set(qs[i]);try{sessionStorage.setItem("qca_quiz",JSON.stringify(qs))}catch(e){}};});
+
+/* ---------- collapsible persistence ---------- */
+let cs={};try{cs=JSON.parse(sessionStorage.getItem("qca_det")||"{}")}catch(e){}
+document.querySelectorAll("details.collapsible").forEach((d,i)=>{if(cs[i])d.open=true;
+  d.addEventListener("toggle",()=>{cs[i]=d.open;try{sessionStorage.setItem("qca_det",JSON.stringify(cs))}catch(e){}});});
+
+/* ---------- navigation & progress ---------- */
+const chapters=[...document.querySelectorAll(".chapter")]; let idx=0; const seen=new Set();
+let saved={};try{saved=JSON.parse(localStorage.getItem("qca_seen")||"[]")}catch(e){saved=[]}
+(saved||[]).forEach(x=>seen.add(x));
+function render(){
+  chapters.forEach((c,i)=>c.classList.toggle("show",i===idx));
+  if(idx>0)seen.add(idx); try{localStorage.setItem("qca_seen",JSON.stringify([...seen]))}catch(e){}
+  document.querySelectorAll(".toc a").forEach(a=>{const i=+a.dataset.i;a.classList.toggle("active",i===idx);a.classList.toggle("done",i>0&&seen.has(i));});
+  const n=chapters.length-1; document.getElementById("progressFill").style.width=(seen.size/n*100)+"%";
+  document.getElementById("chapterCount").textContent=`${seen.size}/${n} chapters`;
+  chapters[idx].querySelectorAll(".prev-btn").forEach(b=>b.disabled=idx<=1);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function goToChapter(i){idx=Math.max(0,Math.min(chapters.length-1,i));render();document.querySelector(".sidebar").classList.remove("open");}
+function nextChapter(){goToChapter(idx+1)} function previousChapter(){goToChapter(idx-1)}
+document.querySelectorAll(".toc a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goToChapter(+a.dataset.i)}));
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("button,input,[role=button]"))return;
+  if(e.key==="ArrowRight")nextChapter(); if(e.key==="ArrowLeft")previousChapter();});
+render();
+</script>
+</body>
+</html>
